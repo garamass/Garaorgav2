@@ -1,1 +1,99 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gara Orga - Zeiterfassung</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root { --primary: #003366; --accent: #ff6600; --bg: #f4f7f9; --text: #333; }
+        body { font-family: 'Roboto', sans-serif; background: var(--bg); color: var(--text); padding: 20px; max-width: 500px; margin: auto; }
+        .box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; margin-top: 10px; }
+        input, select { width: 100%; padding: 12px; margin-bottom: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .add-btn { background: var(--accent); color: white; }
+        .save-btn { background: var(--primary); color: white; font-size: 16px; margin-top: 20px; }
+        .entry-item { background: #fff; padding: 10px; margin-bottom: 8px; border-left: 4px solid var(--primary); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <h2 style="color: var(--primary);">Gara Orga // Zeiterfassung</h2>
+
+    <div class="box">
+        <label>Name:</label>
+        <input type="text" id="userName" list="nameList" placeholder="Name wählen oder eingeben...">
+        <datalist id="nameList">
+            <option value="Andreas"><option value="Moris"><option value="Mario"><option value="Marios">
+            <option value="Reball"><option value="Marc"><option value="Emillien">
+        </datalist>
+
+        <label>Projekt:</label>
+        <input type="text" id="projectInput" list="projectList" placeholder="Projekt wählen oder eingeben...">
+        <datalist id="projectList">
+            <option value="Hoppstäden PA00-0026">
+        </datalist>
+
+        <label>Von:</label>
+        <input type="datetime-local" id="startTime">
+        <label>Bis:</label>
+        <input type="datetime-local" id="endTime">
+
+        <label>Status:</label>
+        <input type="text" id="statusInput" list="statusList" placeholder="Arbeit oder Helfer...">
+        <datalist id="statusList">
+            <option value="Arbeit"><option value="Helfer">
+        </datalist>
+
+        <button class="add-btn" onclick="addEntry()">+ Eintrag hinzufügen</button>
+    </div>
+
+    <div id="entryList"></div>
+    <button class="save-btn" onclick="saveToFile()">Daten als .txt speichern</button>
+
+    <script>
+        let entries = [];
+
+        function addEntry() {
+            const entry = {
+                name: document.getElementById('userName').value,
+                project: document.getElementById('projectInput').value,
+                start: document.getElementById('startTime').value,
+                end: document.getElementById('endTime').value,
+                status: document.getElementById('statusInput').value
+            };
+            if(!entry.start || !entry.end) return alert("Bitte Zeiten ausfüllen!");
+            
+            entries.push(entry);
+            const div = document.createElement('div');
+            div.className = 'entry-item';
+            div.innerHTML = `<strong>${entry.project}</strong> (${entry.status})<br>Name: ${entry.name} | ${entry.start.replace('T', ' ')} - ${entry.end.replace('T', ' ')}`;
+            document.getElementById('entryList').appendChild(div);
+        }
+
+        async function saveToFile() {
+            if(entries.length === 0) return alert("Fügen Sie zuerst einen Eintrag hinzu!");
+            
+            let content = `Arbeitsbericht:\n\n`;
+            entries.forEach(e => {
+                content += `Name: ${e.name} | Projekt: ${e.project} | Status: ${e.status}\nVon: ${e.start}\nBis: ${e.end}\n-------------------------\n`;
+            });
+
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: 'Arbeitsbericht.txt',
+                    types: [{ description: 'Text Datei', accept: {'text/plain': ['.txt']} }],
+                });
+                const writable = await handle.createWritable();
+                await writable.write(content);
+                await writable.close();
+                alert("Erfolgreich gespeichert!");
+            } catch (err) {
+                console.error("Speichern abgebrochen:", err);
+            }
+        }
+    </script>
+</body>
+</html>
